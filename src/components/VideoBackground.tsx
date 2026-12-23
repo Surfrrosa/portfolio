@@ -52,58 +52,55 @@ function MuteButton({ isMuted, onToggle }: { isMuted: boolean; onToggle: () => v
   )
 }
 
-function fadeVolume(audio: HTMLAudioElement, target: number, durationMs: number): Promise<void> {
-  return new Promise((resolve) => {
-    const steps = 30
-    const stepDuration = durationMs / steps
-    const startVolume = audio.volume
-    const delta = target - startVolume
-    let currentStep = 0
+const FADE_STEPS = 30
 
-    const interval = window.setInterval(() => {
-      currentStep++
-      const t = currentStep / steps
-      audio.volume = Math.max(0, Math.min(1, startVolume + delta * t))
-      if (currentStep >= steps) {
-        window.clearInterval(interval)
-        resolve()
-      }
-    }, stepDuration)
-  })
-}
-
-export default function VideoBackground() {
-  const pathname = usePathname()
+function BackgroundPlayer() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
+  const fadeRef = useRef<number | undefined>(undefined)
   const [isMuted, setIsMuted] = useState(true)
 
   useEffect(() => {
     videoRef.current?.play().catch(() => {})
+    return () => window.clearInterval(fadeRef.current)
   }, [])
 
-  if (ROUTES_WITHOUT_GLOBAL_BACKGROUND.includes(pathname as typeof ROUTES_WITHOUT_GLOBAL_BACKGROUND[number])) {
-    return null
+  // Starting a fade cancels the one in progress, so a quick mute then unmute
+  // can't be paused by the earlier fade-out finishing late.
+  const fadeTo = (audio: HTMLAudioElement, target: number, durationMs: number, onDone?: () => void) => {
+    window.clearInterval(fadeRef.current)
+    const startVolume = audio.volume
+    let step = 0
+    fadeRef.current = window.setInterval(() => {
+      step++
+      const volume = startVolume + (target - startVolume) * (step / FADE_STEPS)
+      audio.volume = Math.max(0, Math.min(1, volume))
+      if (step >= FADE_STEPS) {
+        window.clearInterval(fadeRef.current)
+        onDone?.()
+      }
+    }, durationMs / FADE_STEPS)
   }
 
   const toggleMute = async () => {
     const audio = audioRef.current
     if (!audio) return
 
-    if (isMuted) {
-      audio.volume = 0
-      try {
-        await audio.play()
-      } catch {
-        return
-      }
-      setIsMuted(false)
-      fadeVolume(audio, 1, 800)
-    } else {
+    if (!isMuted) {
       setIsMuted(true)
-      await fadeVolume(audio, 0, 500)
-      audio.pause()
+      fadeTo(audio, 0, 500, () => audio.pause())
+      return
     }
+
+    window.clearInterval(fadeRef.current)
+    if (audio.paused) audio.volume = 0
+    try {
+      await audio.play()
+    } catch {
+      return
+    }
+    setIsMuted(false)
+    fadeTo(audio, 1, 800)
   }
 
   return (
@@ -119,4 +116,17 @@ export default function VideoBackground() {
       <MuteButton isMuted={isMuted} onToggle={toggleMute} />
     </>
   )
+}
+
+// The player is its own component so its mute state unmounts with its audio.
+// Keeping the state here would leave the button showing "on" over silence
+// after a visit to a route without the background.
+export default function VideoBackground() {
+  const pathname = usePathname()
+
+  if (ROUTES_WITHOUT_GLOBAL_BACKGROUND.includes(pathname as typeof ROUTES_WITHOUT_GLOBAL_BACKGROUND[number])) {
+    return null
+  }
+
+  return <BackgroundPlayer />
 }

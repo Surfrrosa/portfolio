@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Link from 'next/link'
 import Image from 'next/image'
+import { useScrollLock } from '@/hooks/useScrollLock'
 
 function LinkedInIcon() {
   return (
@@ -312,6 +313,8 @@ function MobileSidebar() {
   const reducedMotion = useReducedMotion()
   const close = () => setIsOpen(false)
 
+  useScrollLock(isOpen)
+
   useEffect(() => {
     if (typeof window === 'undefined') return
     if (!localStorage.getItem('sidebar-intro-seen')) {
@@ -326,12 +329,9 @@ function MobileSidebar() {
       if (e.key === 'Escape') setIsOpen(false)
     }
     window.addEventListener('keydown', onKey)
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     closeButtonRef.current?.focus()
     return () => {
       window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prevOverflow
     }
   }, [isOpen])
 
@@ -365,6 +365,7 @@ function MobileSidebar() {
           <>
             <motion.div
               key="drawer-backdrop"
+              data-lenis-prevent
               className="lg:hidden fixed inset-0 z-40 bg-black/60"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -376,6 +377,7 @@ function MobileSidebar() {
             <motion.aside
               key="drawer"
               id="mobile-drawer"
+              data-lenis-prevent
               className="lg:hidden fixed top-0 right-0 z-50 h-[100dvh] w-[85vw] max-w-[340px] bg-black/95 border-l border-white/10 p-6 overflow-y-auto"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}

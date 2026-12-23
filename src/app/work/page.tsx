@@ -13,6 +13,7 @@ import { ProjectCard } from '@/components/ProjectCard'
 import { ProjectHeader } from '@/components/ProjectHeader'
 import { ProjectSection, ProjectText, ProjectBullets } from '@/components/ProjectSection'
 import { useLenis } from '@/hooks/useLenis'
+import { useScrollLock } from '@/hooks/useScrollLock'
 
 type ModalMedia = { src: string; type: 'image' | 'video' }
 
@@ -26,17 +27,16 @@ export default function Work() {
     setIsModalOpen(true)
   }
 
+  useScrollLock(isModalOpen)
+
   useEffect(() => {
     if (!isModalOpen) return
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsModalOpen(false)
     }
     document.addEventListener('keydown', handleEscape)
-    const originalOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', handleEscape)
-      document.body.style.overflow = originalOverflow
     }
   }, [isModalOpen])
 
@@ -844,10 +844,16 @@ export default function Work() {
 
       {isModalOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Enlarged view"
+          data-lenis-prevent
           className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4"
           onClick={() => setIsModalOpen(false)}
         >
           <button
+            type="button"
+            autoFocus
             onClick={() => setIsModalOpen(false)}
             className="fixed top-4 right-4 text-white hover:text-gray-300 text-2xl font-bold z-50 bg-black/50 w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-sm border border-white/20 hover:border-white/40 transition-all"
             aria-label="Close modal"
@@ -864,7 +870,6 @@ export default function Work() {
                 onClick={(e) => e.stopPropagation()}
               >
                 <source src={modalMedia.src} type="video/mp4" />
-                <source src={modalMedia.src.replace('.mp4', '.webm')} type="video/webm" />
               </video>
             ) : (
               <img
