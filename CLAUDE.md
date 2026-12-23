@@ -29,7 +29,8 @@ first:
   - `getAllPosts`, `getPostBySlug`, `BlogPost` type in `src/lib/blog.ts`
   - `BG_BASE`, `SURFACE`, `ACCENT_TEAL` in `src/lib/theme.ts` — hex values
     for Next.js metadata + inline SVG; CSS uses the Tailwind tokens
-- Hooks live in `src/hooks/`
+- Hooks live in `src/hooks/`. Use `useScrollLock` for any overlay that should
+  stop the page scrolling
 - Work-page primitives (use when adding a project to `src/app/work/page.tsx`):
   `<ProjectCard>`, `<ProjectHeader>`, `<ProjectSection>`, `<ProjectText>`,
   `<ProjectBullets>`, `<Checkmark>`, `<TechStackTags>`, `<ExternalLink>`,
@@ -145,7 +146,7 @@ npm run lint      # ESLint
 |------|-------------|
 | `src/app/layout.tsx` | Root layout: fonts, metadata, VideoBackground, Analytics, Google Analytics |
 | `src/app/page.tsx` | Homepage with TV-hotspot GIF navigation |
-| `src/app/about/page.tsx` | `/about` is now a full-bleed autoplay video with a bottom-right credit tag + inline sound toggle; contact email lives in the sidebar footer, not on this page |
+| `src/app/about/page.tsx` | `/about` is an autoplay video, letterboxed on phones and tablets and full-bleed on wide desktop screens, with a bottom-right credit tag + inline sound toggle; contact email lives in the sidebar footer, not on this page |
 | `src/app/work/page.tsx` | Work/portfolio showcase with project cards and media modal |
 | `src/app/writing/page.tsx` | Blog listing page |
 | `src/app/writing/[slug]/page.tsx` | Individual blog post renderer |
@@ -159,7 +160,8 @@ npm run lint      # ESLint
 | `tailwind.config.ts` | Design tokens, custom colors, font families |
 | `src/app/globals.css` | Global styles, font imports, Tailwind directives |
 | `next.config.js` | Permanent redirect `/contact` → `/about` for any old bookmarks |
-| `public/videos/about-hero.mp4` | /about hero film; swap this file (+ regenerate `about-hero-poster.jpg`) to rotate the video monthly/quarterly, no code change needed |
+| `public/videos/about-hero.mp4` | /about hero film; swap this file (+ regenerate `about-hero-poster.jpg`) to rotate the video monthly/quarterly, then update `ABOUT_FILMS` in `src/lib/films.ts` |
+| `src/lib/films.ts` | Title, year and start second of each film in `about-hero.mp4`; drives the "now playing" caption on /about |
 
 ## Project Skills
 

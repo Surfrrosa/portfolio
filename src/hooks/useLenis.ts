@@ -28,14 +28,15 @@ export function useLenis(options: LenisOptions = {}) {
 
     lenisRef.current = lenis
 
+    let frame = requestAnimationFrame(raf)
+
     function raf(time: number) {
       lenis.raf(time)
-      requestAnimationFrame(raf)
+      frame = requestAnimationFrame(raf)
     }
 
-    requestAnimationFrame(raf)
-
     return () => {
+      cancelAnimationFrame(frame)
       lenis.destroy()
     }
   }, [])

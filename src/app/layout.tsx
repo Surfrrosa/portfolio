@@ -5,6 +5,7 @@ import { Inter, Bebas_Neue, Archivo, League_Spartan } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import StructuredData from '@/components/StructuredData'
 import VideoBackground from '@/components/VideoBackground'
+import { DEFAULT_OG_IMAGE } from '@/lib/metadata'
 import { SITE_URL } from '@/lib/site'
 import { BG_BASE } from '@/lib/theme'
 import './globals.css'
@@ -50,21 +51,13 @@ export const metadata: Metadata = {
     siteName: 'Shaina Pauley',
     type: 'website',
     locale: 'en_US',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Shaina Pauley - founder of Synestrology and co-founder of SlabCheck',
-        type: 'image/png',
-      },
-    ],
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'it me | shaina pauley',
     description: 'founder @ synestrology & co-founder @ SlabCheck · let\'s have a kiki',
-    images: ['/og-image.png'],
+    images: [DEFAULT_OG_IMAGE.url],
     creator: '@sha1napauley',
   },
   robots: {

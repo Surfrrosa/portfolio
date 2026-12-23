@@ -1,4 +1,6 @@
 import React from "react";
+import { createPortal } from "react-dom";
+import { useScrollLock } from "@/hooks/useScrollLock";
 
 type Item = {
   src: string;
@@ -31,6 +33,8 @@ const items: Item[] = [
 
 export default function DiagramGallery() {
   const [active, setActive] = React.useState<Item | null>(null);
+
+  useScrollLock(active !== null);
 
   React.useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -69,11 +73,12 @@ export default function DiagramGallery() {
         ))}
       </div>
 
-      {/* Lightbox */}
-      {active && (
+      {/* Portaled to body: the card's backdrop-filter would otherwise contain this fixed overlay */}
+      {active && createPortal(
         <div
           role="dialog"
           aria-modal="true"
+          data-lenis-prevent
           aria-label={`${active.label} full-size diagram`}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
           onClick={() => setActive(null)}
@@ -83,8 +88,9 @@ export default function DiagramGallery() {
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              autoFocus
               onClick={() => setActive(null)}
-              className="absolute right-3 top-3 rounded-md bg-white/10 px-2 py-1 text-sm text-zinc-100 hover:bg-white/20"
+              className="absolute right-3 top-3 z-10 rounded-md bg-zinc-900 px-2 py-1 text-sm text-zinc-100 hover:bg-zinc-700"
               aria-label="Close"
             >
               Close
@@ -100,7 +106,8 @@ export default function DiagramGallery() {
             </div>
             <div className="mt-2 text-center text-sm text-zinc-300">{active.label}</div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

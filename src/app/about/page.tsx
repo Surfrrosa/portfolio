@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import Sidebar from '@/components/Sidebar'
+import { ABOUT_FILMS, filmIndexAt } from '@/lib/films'
 
 function MutedIcon() {
   return (
@@ -38,6 +39,8 @@ function UnmutedIcon() {
 export default function AboutPage() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isMuted, setIsMuted] = useState(true)
+  const [filmIndex, setFilmIndex] = useState(0)
+  const film = ABOUT_FILMS[filmIndex]
 
   const toggleMute = () => {
     const video = videoRef.current
@@ -53,33 +56,34 @@ export default function AboutPage() {
   return (
     <>
       <Sidebar />
-      <main id="main-content" className="fixed inset-0 bg-black">
+      <main id="main-content" className="fixed inset-x-0 bottom-0 top-10 lg:top-0 bg-black">
         <h1 className="sr-only">About Shaina Pauley</h1>
         <video
           ref={videoRef}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-contain [@media(min-width:1024px)_and_(min-aspect-ratio:3/2)]:object-cover"
           autoPlay
           muted
           loop
           playsInline
           poster="/videos/about-hero-poster.jpg"
           aria-hidden="true"
+          onTimeUpdate={(e) => setFilmIndex(filmIndexAt(ABOUT_FILMS, e.currentTarget.currentTime))}
         >
           <source src="/videos/about-hero.mp4" type="video/mp4" />
         </video>
         <motion.div
-          className="absolute bottom-0 right-0 z-10 flex items-center gap-3 px-4 py-2 bg-black/40 backdrop-blur-md border-t border-l border-white/10 max-w-[92vw] overflow-hidden"
+          className="absolute bottom-0 right-0 z-10 flex items-center gap-3 px-4 py-2 bg-black/40 backdrop-blur-md border-t border-l border-white/10 max-w-full"
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 1.2 }}
         >
-          <p className="text-white/70 text-xs font-mono whitespace-nowrap overflow-hidden text-ellipsis">
-            now playing: let&apos;s all go to the lobby (1957) + a colour box (1935)
+          <p className="text-white/70 text-[11px] sm:text-xs font-mono">
+            now playing: {film.title} ({film.year})
           </p>
           <button
             type="button"
             onClick={toggleMute}
-            className="shrink-0 text-white/70 hover:text-white transition-colors"
+            className="shrink-0 p-2 -m-2 text-white/70 hover:text-white transition-colors"
             aria-label={isMuted ? 'Unmute video' : 'Mute video'}
             title={isMuted ? 'Click to unmute' : 'Click to mute'}
           >
