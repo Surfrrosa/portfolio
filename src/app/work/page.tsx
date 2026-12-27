@@ -107,10 +107,17 @@ export default function Work() {
                 <MediaButton
                   aspectVideo
                   label="Enlarge Synestrology preview video"
-                  onClick={() => openMedia({ src: '/videos/synestrology-preview.mp4', type: 'video' })}
+                  onClick={() => openMedia({ src: '/videos/synestrology-sky.mp4', type: 'video' })}
                 >
+                  {/* Shown in place of the video when the visitor has asked for less motion */}
+                  <img
+                    src="/videos/synestrology-sky.jpg"
+                    alt=""
+                    className="hidden w-full h-full object-cover motion-reduce:block"
+                  />
                   <video
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover motion-reduce:hidden"
+                    poster="/videos/synestrology-sky.jpg"
                     autoPlay
                     muted
                     loop
@@ -122,7 +129,7 @@ export default function Work() {
                       if (fallback) fallback.style.display = 'flex'
                     }}
                   >
-                    <source src="/videos/synestrology-preview.mp4" type="video/mp4" />
+                    <source src="/videos/synestrology-sky.mp4" type="video/mp4" />
                   </video>
                   <div className="absolute inset-0 bg-slate-700/30 flex items-center justify-center" style={{ display: 'none' }}>
                     <div className="text-center">
